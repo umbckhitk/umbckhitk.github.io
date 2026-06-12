@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 — All 104 Matches in IST</title>
+<meta name="description" content="Complete FIFA World Cup 2026 schedule — all 104 matches with kickoff times in Indian Standard Time, live results. Made by Harish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0c1422;
+    --night-2:#101b2d;
+    --card:#16233a;
+    --card-edge:#22324e;
+    --pitch:#3ddc84;
+    --pitch-dim:#1f7a4d;
+    --gold:#f2c14e;
+    --chalk:#eef3f8;
+    --slate:#90a2ba;
+    --live:#ff5d5d;
+    --radius:14px;
+    font-size:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--night);
+    color:var(--chalk);
+    font-family:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  /* ---------- Sticky IST clock bar ---------- */
+  .clockbar{
+    position:sticky;top:0;z-index:50;
+    background:linear-gradient(180deg,#0a111d 0%,rgba(10,17,29,.92) 100%);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--card-edge);
+    padding:.55rem 1rem;
+    display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  }
+  .clockbar .ist-label{font-size:.68rem;letter-spacing:.14em;color:var(--pitch);font-weight:700}
+  .clockbar .ist-time{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem}
+  .clockbar .ist-date{font-size:.72rem;color:var(--slate)}
+  /* ---------- Hero ---------- */
+  header.hero{
+    padding:2.2rem 1rem 1.4rem;
+    max-width:760px;margin:0 auto;
+    text-align:left;
+  }
+  .hero .eyebrow{
+    font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);font-weight:700;margin-bottom:.5rem;
+  }
+  .hero h1{
+    font-family:'Sora',system-ui,sans-serif;
+    font-weight:800;font-size:clamp(1.7rem,6vw,2.6rem);
+    line-height:1.12;letter-spacing:-.01em;
+  }
+  .hero h1 .green{color:var(--pitch)}
+  .hero .sub{color:var(--slate);font-size:.92rem;margin-top:.6rem;max-width:46ch}
+  .next-up{
+    margin-top:1.1rem;border:1px solid var(--card-edge);
+    background:var(--night-2);border-radius:var(--radius);
+    padding:.8rem 1rem;display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:baseline;
+  }
+  .next-up .nu-label{font-size:.66rem;letter-spacing:.16em;color:var(--pitch);font-weight:700}
+  .next-up .nu-match{font-weight:700;font-size:.95rem}
+  .next-up .nu-count{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;font-size:.9rem}
+  /* ---------- Controls ---------- */
+  .controls{
+    max-width:760px;margin:0 auto;padding:0 1rem 1rem;
+    display:flex;flex-direction:column;gap:.7rem;
+  }
+  .search{
+    width:100%;padding:.7rem .95rem;border-radius:12px;
+    border:1px solid var(--card-edge);background:var(--night-2);
+    color:var(--chalk);font:inherit;font-size:.95rem;
+  }
+  .search::placeholder{color:#5d7089}
+  .search:focus{outline:2px solid var(--pitch);outline-offset:1px}
+  .chips{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.25rem;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--card-edge);background:transparent;
+    color:var(--slate);font:inherit;font-size:.78rem;font-weight:600;
+    padding:.42rem .8rem;border-radius:999px;cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{background:var(--pitch);border-color:var(--pitch);color:#06281a}
+  .chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* ---------- Day groups ---------- */
+  main{max-width:760px;margin:0 auto;padding:0 1rem 3rem}
+  .day{margin-top:1.6rem}
+  .day-head{
+    display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem;
+  }
+  .day-head h2{
+    font-family:'Sora',sans-serif;font-size:.95rem;font-weight:800;letter-spacing:.02em;
+  }
+  .day-head .rule{flex:1;height:1px;background:var(--card-edge)}
+  .today-tag{
+    font-size:.62rem;font-weight:800;letter-spacing:.12em;
+    background:var(--gold);color:#3a2a00;padding:.18rem .5rem;border-radius:6px;
+  }
+  .day.is-today .day-head h2{color:var(--gold)}
+  /* ---------- Match card ---------- */
+  .match{
+    display:grid;grid-template-columns:74px 1fr auto;gap:.8rem;align-items:center;
+    background:var(--card);border:1px solid var(--card-edge);
+    border-radius:var(--radius);padding:.85rem .9rem;margin-bottom:.6rem;
+  }
+  .day.is-today .match{border-color:#3a5070}
+  .ko{
+    text-align:center;border-right:1px dashed var(--card-edge);padding-right:.7rem;
+  }
+  .ko .t{font-weight:700;font-size:1.02rem;font-variant-numeric:tabular-nums;line-height:1.1}
+  .ko .ampm{font-size:.64rem;color:var(--slate);letter-spacing:.08em}
+  .ko .ist{font-size:.58rem;color:var(--pitch);font-weight:700;letter-spacing:.14em;margin-top:.15rem}
+  .teams{min-width:0}
+  .team{display:flex;align-items:center;gap:.45rem;font-weight:600;font-size:.95rem}
+  .team + .team{margin-top:.3rem}
+  .team .flag{font-size:1.05rem;flex:0 0 auto}
+  .team .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .team .score{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold);padding-left:.5rem}
+  .team.winner .name{color:var(--pitch)}
+  .meta{font-size:.66rem;color:var(--slate);margin-top:.4rem;letter-spacing:.04em}
+  .right{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem}
+  .status{
+    font-size:.6rem;font-weight:800;letter-spacing:.12em;padding:.22rem .5rem;border-radius:6px;
+    border:1px solid var(--card-edge);color:var(--slate);
+  }
+  .status.ft{background:var(--pitch-dim);border-color:var(--pitch-dim);color:#e7ffe9}
+  .status.live{background:var(--live);border-color:var(--live);color:#fff;animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  @media (prefers-reduced-motion:reduce){.status.live{animation:none}}
+  .edit-btn{
+    background:transparent;border:1px solid var(--card-edge);color:var(--slate);
+    border-radius:8px;padding:.3rem .55rem;font-size:.72rem;cursor:pointer;font:inherit;
+  }
+  .edit-btn:hover{color:var(--chalk);border-color:var(--slate)}
+  .edit-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* score editor */
+  .editor{grid-column:1/-1;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;
+    border-top:1px dashed var(--card-edge);padding-top:.7rem;margin-top:.2rem}
+  .editor input{
+    width:58px;padding:.45rem;border-radius:8px;border:1px solid var(--card-edge);
+    background:var(--night-2);color:var(--chalk);font:inherit;text-align:center;font-weight:700;
+  }
+  .editor input:focus{outline:2px solid var(--pitch)}
+  .editor .lbl{font-size:.74rem;color:var(--slate)}
+  .editor .save{background:var(--pitch);color:#06281a;border:none;border-radius:8px;
+    padding:.45rem .9rem;font-weight:800;font:inherit;font-size:.78rem;cursor:pointer}
+  .editor .cancel{background:transparent;color:var(--slate);border:none;font:inherit;font-size:.78rem;cursor:pointer;text-decoration:underline}
+  /* export bar */
+  .export{
+    position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);
+    background:var(--gold);color:#3a2a00;border:none;border-radius:999px;
+    padding:.65rem 1.2rem;font-weight:800;font:inherit;font-size:.82rem;cursor:pointer;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;z-index:60;
+  }
+  .export.show{display:block}
+  .empty{color:var(--slate);text-align:center;padding:2.5rem 0;font-size:.9rem}
+  footer{
+    border-top:1px solid var(--card-edge);margin-top:2rem;padding:1.6rem 1rem 2.2rem;
+    text-align:center;color:var(--slate);font-size:.8rem;
+  }
+  footer .made{
+    font-family:'Sora',sans-serif;font-weight:800;color:var(--chalk);font-size:.95rem;margin-bottom:.3rem;
+  }
+  footer .made .h{color:var(--pitch)}
+  @media (max-width:430px){
+    .match{grid-template-columns:64px 1fr auto;padding:.75rem .7rem;gap:.6rem}
+    .ko .t{font-size:.95rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="clockbar" role="banner">
+  <div>
+    <div class="ist-label">🇮🇳 INDIA — IST</div>
+    <div class="ist-date" id="istDate">—</div>
+  </div>
+  <div class="ist-time" id="istClock">--:--:--</div>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">USA · Mexico · Canada — 11 June → 19 July 2026</div>
+  <h1>World Cup 2026<br><span class="green">every kickoff in Indian time.</span></h1>
+  <p class="sub">All 104 matches, grouped by Indian calendar date. Results appear on each card after full time. Tap ✏️ on any finished match to record the score.</p>
+  <div class="next-up" id="nextUp" hidden>
+    <span class="nu-label">NEXT KICKOFF</span>
+    <span class="nu-match" id="nuMatch"></span>
+    <span class="nu-count" id="nuCount"></span>
+  </div>
+</header>
+
+<div class="controls">
+  <input class="search" id="search" type="search" placeholder="Search a team… e.g. India? sadly not — try Brazil, Argentina, France" aria-label="Search teams">
+  <div class="chips" role="group" aria-label="Filter by stage">
+    <button class="chip" data-stage="all" aria-pressed="true">All 104</button>
+    <button class="chip" data-stage="today" aria-pressed="false">Today</button>
+    <button class="chip" data-stage="Group" aria-pressed="false">Groups</button>
+    <button class="chip" data-stage="Round of 32" aria-pressed="false">Round of 32</button>
+    <button class="chip" data-stage="Round of 16" aria-pressed="false">Round of 16</button>
+    <button class="chip" data-stage="Quarter-final" aria-pressed="false">Quarters</button>
+    <button class="chip" data-stage="Semi-final" aria-pressed="false">Semis</button>
+    <button class="chip" data-stage="Final" aria-pressed="false">Final</button>
+  </div>
+</div>
+
+<main id="list" aria-live="polite"></main>
+
+<button class="export" id="exportBtn">📋 Copy updated RESULTS code</button>
+
+<footer>
+  <div class="made">Made by <span class="h">Harish</span> ⚽</div>
+  <div>All times Indian Standard Time (UTC+5:30). Fixtures per FIFA's official schedule.</div>
+</footer>
+
+<script>
+/* =====================================================================
+   HOW TO UPDATE RESULTS PERMANENTLY (for Harish):
+   1. After a match ends, tap ✏️ on its card and enter the score, OR
+   2. Edit the RESULTS object below directly. Format:  matchNo: [home, away]
+   3. If you edited in the browser, tap "Copy updated RESULTS code"
+      and paste it over this RESULTS block, then redeploy. Done!
+   ===================================================================== */
+let RESULTS = {
+  1: [2, 0],   // Mexico 2-0 South Africa
+  2: [2, 1]    // South Korea 2-1 Czechia
+};
+/* ===================== END OF EDITABLE RESULTS ====================== */
+
+const FLAGS = {
+"Mexico":"🇲🇽","South Africa":"🇿🇦","South Korea":"🇰🇷","Czechia":"🇨🇿","Canada":"🇨🇦",
+"Bosnia & Herzegovina":"🇧🇦","USA":"🇺🇸","Paraguay":"🇵🇾","Qatar":"🇶🇦","Switzerland":"🇨🇭",
+"Brazil":"🇧🇷","Morocco":"🇲🇦","Haiti":"🇭🇹","Scotland":"🏴󠁧󠁢󠁳󠁣󠁴󠁿","Australia":"🇦🇺","Türkiye":"🇹🇷",
+"Germany":"🇩🇪","Curaçao":"🇨🇼","Netherlands":"🇳🇱","Japan":"🇯🇵","Ivory Coast":"🇨🇮","Ecuador":"🇪🇨",
+"Sweden":"🇸🇪","Tunisia":"🇹🇳","Spain":"🇪🇸","Cape Verde":"🇨🇻","Belgium":"🇧🇪","Egypt":"🇪🇬",
+"Saudi Arabia":"🇸🇦","Uruguay":"🇺🇾","Iran":"🇮🇷","New Zealand":"🇳🇿","France":"🇫🇷","Senegal":"🇸🇳",
+"Iraq":"🇮🇶","Norway":"🇳🇴","Argentina":"🇦🇷","Algeria":"🇩🇿","Austria":"🇦🇹","Jordan":"🇯🇴",
+"Portugal":"🇵🇹","DR Congo":"🇨🇩","England":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","Croatia":"🇭🇷","Ghana":"🇬🇭","Panama":"🇵🇦",
+"Uzbekistan":"🇺🇿","Colombia":"🇨🇴"
+};
+
+/* Each match: n, stage, group (or round note), home, away, et = official Eastern-time kickoff.
+   The browser converts ET → IST automatically, so times are always exact. */
+const M = (n,stage,group,home,away,et)=>({n,stage,group,home,away,et});
+const MATCHES = [
+/* -------- GROUP STAGE (Matches 1–72) -------- */
+M(1,"Group","Group A","Mexico","South Africa","2026-06-11T15:00:00-04:00"),
+M(2,"Group","Group A","South Korea","Czechia","2026-06-11T22:00:00-04:00"),
+M(3,"Group","Group B","Canada","Bosnia & Herzegovina","2026-06-12T15:00:00-04:00"),
+M(4,"Group","Group D","USA","Paraguay","2026-06-12T21:00:00-04:00"),
+M(5,"Group","Group B","Qatar","Switzerland","2026-06-13T15:00:00-04:00"),
+M(6,"Group","Group C","Brazil","Morocco","2026-06-13T18:00:00-04:00"),
+M(7,"Group","Group C","Haiti","Scotland","2026-06-13T21:00:00-04:00"),
+M(8,"Group","Group D","Australia","Türkiye","2026-06-14T00:00:00-04:00"),
+M(9,"Group","Group E","Germany","Curaçao","2026-06-14T13:00:00-04:00"),
+M(10,"Group","Group F","Netherlands","Japan","2026-06-14T16:00:00-04:00"),
+M(11,"Group","Group E","Ivory Coast","Ecuador","2026-06-14T19:00:00-04:00"),
+M(12,"Group","Group F","Sweden","Tunisia","2026-06-14T22:00:00-04:00"),
+M(13,"Group","Group G","Spain","Cape Verde","2026-06-15T12:00:00-04:00"),
+M(14,"Group","Group H","Belgium","Egypt","2026-06-15T15:00:00-04:00"),
+M(15,"Group","Group G","Saudi Arabia","Uruguay","2026-06-15T18:00:00-04:00"),
+M(16,"Group","Group H","Iran","New Zealand","2026-06-15T21:00:00-04:00"),
+M(17,"Group","Group I","France","Senegal","2026-06-16T15:00:00-04:00"),
+M(18,"Group","Group I","Iraq","Norway","2026-06-16T18:00:00-04:00"),
+M(19,"Group","Group J","Argentina","Algeria","2026-06-16T21:00:00-04:00"),
+M(20,"Group","Group J","Austria","Jordan","2026-06-17T00:00:00-04:00"),
+M(21,"Group","Group K","Portugal","DR Congo","2026-06-17T13:00:00-04:00"),
+M(22,"Group","Group L","England","Croatia","2026-06-17T16:00:00-04:00"),
+M(23,"Group","Group L","Ghana","Panama","2026-06-17T19:00:00-04:00"),
+M(24,"Group","Group K","Uzbekistan","Colombia","2026-06-17T22:00:00-04:00"),
+M(25,"Group","Group A","Czechia","South Africa","2026-06-18T12:00:00-04:00"),
+M(26,"Group","Group B","Switzerland","Bosnia & Herzegovina","2026-06-18T15:00:00-04:00"),
+M(27,"Group","Group B","Canada","Qatar","2026-06-18T18:00:00-04:00"),
+M(28,"Group","Group A","Mexico","South Korea","2026-06-18T21:00:00-04:00"),
+M(29,"Group","Group D","USA","Australia","2026-06-19T15:00:00-04:00"),
+M(30,"Group","Group C","Scotland","Morocco","2026-06-19T18:00:00-04:00"),
+M(31,"Group","Group C","Brazil","Haiti","2026-06-19T21:00:00-04:00"),
+M(32,"Group","Group D","Türkiye","Paraguay","2026-06-20T00:00:00-04:00"),
+M(33,"Group","Group F","Netherlands","Sweden","2026-06-20T13:00:00-04:00"),
+M(34,"Group","Group E","Germany","Ivory Coast","2026-06-20T16:00:00-04:00"),
+M(35,"Group","Group E","Ecuador","Curaçao","2026-06-20T20:00:00-04:00"),
+M(36,"Group","Group F","Tunisia","Japan","2026-06-21T00:00:00-04:00"),
+M(37,"Group","Group G","Spain","Saudi Arabia","2026-06-21T12:00:00-04:00"),
+M(38,"Group","Group H","Belgium","Iran","2026-06-21T15:00:00-04:00"),
+M(39,"Group","Group G","Uruguay","Cape Verde","2026-06-21T18:00:00-04:00"),
+M(40,"Group","Group H","New Zealand","Egypt","2026-06-21T21:00:00-04:00"),
+M(41,"Group","Group J","Argentina","Austria","2026-06-22T13:00:00-04:00"),
+M(42,"Group","Group I","France","Iraq","2026-06-22T17:00:00-04:00"),
+M(43,"Group","Group I","Norway","Senegal","2026-06-22T20:00:00-04:00"),
+M(44,"Group","Group J","Jordan","Algeria","2026-06-22T23:00:00-04:00"),
+M(45,"Group","Group K","Portugal","Uzbekistan","2026-06-23T13:00:00-04:00"),
+M(46,"Group","Group L","England","Ghana","2026-06-23T16:00:00-04:00"),
+M(47,"Group","Group L","Panama","Croatia","2026-06-23T19:00:00-04:00"),
+M(48,"Group","Group K","Colombia","DR Congo","2026-06-23T22:00:00-04:00"),
+M(49,"Group","Group B","Switzerland","Canada","2026-06-24T15:00:00-04:00"),
+M(50,"Group","Group B","Bosnia & Herzegovina","Qatar","2026-06-24T15:00:00-04:00"),
+M(51,"Group","Group C","Scotland","Brazil","2026-06-24T18:00:00-04:00"),
+M(52,"Group","Group C","Morocco","Haiti","2026-06-24T18:00:00-04:00"),
+M(53,"Group","Group A","Czechia","Mexico","2026-06-24T21:00:00-04:00"),
+M(54,"Group","Group A","South Africa","South Korea","2026-06-24T21:00:00-04:00"),
+M(55,"Group","Group E","Ecuador","Germany","2026-06-25T16:00:00-04:00"),
+M(56,"Group","Group E","Curaçao","Ivory Coast","2026-06-25T16:00:00-04:00"),
+M(57,"Group","Group F","Japan","Sweden","2026-06-25T19:00:00-04:00"),
+M(58,"Group","Group F","Tunisia","Netherlands","2026-06-25T19:00:00-04:00"),
+M(59,"Group","Group D","Türkiye","USA","2026-06-25T22:00:00-04:00"),
+M(60,"Group","Group D","Paraguay","Australia","2026-06-25T22:00:00-04:00"),
+M(61,"Group","Group I","Norway","France","2026-06-26T15:00:00-04:00"),
+M(62,"Group","Group I","Senegal","Iraq","2026-06-26T15:00:00-04:00"),
+M(63,"Group","Group G","Cape Verde","Saudi Arabia","2026-06-26T20:00:00-04:00"),
+M(64,"Group","Group G","Uruguay","Spain","2026-06-26T20:00:00-04:00"),
+M(65,"Group","Group H","Egypt","Iran","2026-06-26T23:00:00-04:00"),
+M(66,"Group","Group H","New Zealand","Belgium","2026-06-26T23:00:00-04:00"),
+M(67,"Group","Group L","Panama","England","2026-06-27T17:00:00-04:00"),
+M(68,"Group","Group L","Croatia","Ghana","2026-06-27T17:00:00-04:00"),
+M(69,"Group","Group K","Colombia","Portugal","2026-06-27T19:30:00-04:00"),
+M(70,"Group","Group K","DR Congo","Uzbekistan","2026-06-27T19:30:00-04:00"),
+M(71,"Group","Group J","Algeria","Austria","2026-06-27T22:00:00-04:00"),
+M(72,"Group","Group J","Jordan","Argentina","2026-06-27T22:00:00-04:00"),
+/* -------- ROUND OF 32 (73–88) -------- */
+M(73,"Round of 32","Knockout","Runner-up A","Runner-up B","2026-06-28T15:00:00-04:00"),
+M(74,"Round of 32","Knockout","Winner C","Runner-up F","2026-06-29T13:00:00-04:00"),
+M(75,"Round of 32","Knockout","Winner E","3rd place (A/B/C/D/F)","2026-06-29T16:30:00-04:00"),
+M(76,"Round of 32","Knockout","Winner F","Runner-up C","2026-06-29T21:00:00-04:00"),
+M(77,"Round of 32","Knockout","Runner-up E","Runner-up I","2026-06-30T13:00:00-04:00"),
+M(78,"Round of 32","Knockout","Winner I","3rd place (C/D/F/G/H)","2026-06-30T17:00:00-04:00"),
+M(79,"Round of 32","Knockout","Winner A","3rd place (C/E/F/H/I)","2026-06-30T21:00:00-04:00"),
+M(80,"Round of 32","Knockout","Winner L","3rd place (E/H/I/J/K)","2026-07-01T12:00:00-04:00"),
+M(81,"Round of 32","Knockout","Winner G","3rd place (A/E/H/I/J)","2026-07-01T16:00:00-04:00"),
+M(82,"Round of 32","Knockout","Winner D","3rd place (B/E/F/I/J)","2026-07-01T20:00:00-04:00"),
+M(83,"Round of 32","Knockout","Winner H","Runner-up J","2026-07-02T15:00:00-04:00"),
+M(84,"Round of 32","Knockout","Runner-up K","Runner-up L","2026-07-02T19:00:00-04:00"),
+M(85,"Round of 32","Knockout","Winner B","3rd place (E/F/G/I/J)","2026-07-02T23:00:00-04:00"),
+M(86,"Round of 32","Knockout","Runner-up D","Runner-up G","2026-07-03T14:00:00-04:00"),
+M(87,"Round of 32","Knockout","Winner J","Runner-up H","2026-07-03T18:00:00-04:00"),
+M(88,"Round of 32","Knockout","Winner K","3rd place (D/E/I/J/L)","2026-07-03T21:30:00-04:00"),
+/* -------- ROUND OF 16 (89–96) -------- */
+M(89,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-04T13:00:00-04:00"),
+M(90,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-04T17:00:00-04:00"),
+M(91,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-05T16:00:00-04:00"),
+M(92,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-05T20:00:00-04:00"),
+M(93,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-06T15:00:00-04:00"),
+M(94,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-06T20:00:00-04:00"),
+M(95,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-07T12:00:00-04:00"),
+M(96,"Round of 16","Knockout","Round of 32 winner","Round of 32 winner","2026-07-07T16:00:00-04:00"),
+/* -------- QUARTER-FINALS (97–100) -------- */
+M(97,"Quarter-final","Knockout","R16 winner","R16 winner","2026-07-09T16:00:00-04:00"),
+M(98,"Quarter-final","Knockout","R16 winner","R16 winner","2026-07-10T15:00:00-04:00"),
+M(99,"Quarter-final","Knockout","R16 winner","R16 winner","2026-07-11T17:00:00-04:00"),
+M(100,"Quarter-final","Knockout","R16 winner","R16 winner","2026-07-11T21:00:00-04:00"),
+/* -------- SEMI-FINALS, 3RD PLACE, FINAL -------- */
+M(101,"Semi-final","Knockout","QF winner","QF winner","2026-07-14T15:00:00-04:00"),
+M(102,"Semi-final","Knockout","QF winner","QF winner","2026-07-15T15:00:00-04:00"),
+M(103,"Final","Third place","SF loser","SF loser","2026-07-18T17:00:00-04:00"),
+M(104,"Final","World Cup Final 🏆","SF winner","SF winner","2026-07-19T15:00:00-04:00"),
+];
+
+/* ---------------- helpers ---------------- */
+const IST = "Asia/Kolkata";
+const fmtTime = d => new Intl.DateTimeFormat("en-IN",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:IST}).format(d);
+const fmtDay  = d => new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",timeZone:IST}).format(d);
+const istKey  = d => new Intl.DateTimeFormat("en-CA",{timeZone:IST}).format(d); // YYYY-MM-DD
+const MATCH_MS = 125*60*1000; // ~2h05m assumed match window for LIVE badge
+
+let stageFilter="all", query="", openEditor=null, dirty=false;
+
+/* in-Claude persistence (window.storage) — harmless no-op when deployed */
+async function loadSaved(){
+  if(!window.storage) return;
+  try{
+    const r = await window.storage.get("wc26-results");
+    if(r && r.value) RESULTS = {...RESULTS, ...JSON.parse(r.value)};
+  }catch(e){/* nothing saved yet */}
+}
+async function persist(){
+  if(!window.storage) return;
+  try{ await window.storage.set("wc26-results", JSON.stringify(RESULTS)); }catch(e){}
+}
+
+function statusOf(m, now){
+  const ko = new Date(m.et).getTime();
+  if(RESULTS[m.n]) return "FT";
+  if(now >= ko && now < ko + MATCH_MS) return "LIVE";
+  if(now >= ko + MATCH_MS) return "AWAITING SCORE";
+  return "UPCOMING";
+}
+
+function teamRow(name, score, isWinner){
+  const flag = FLAGS[name] || "⚽";
+  return `<div class="team${isWinner?" winner":""}">
+    <span class="flag">${flag}</span>
+    <span class="name">${name}</span>
+    ${score!==null?`<span class="score">${score}</span>`:""}
+  </div>`;
+}
+
+function cardHTML(m, now, todayKey){
+  const d = new Date(m.et);
+  const time = fmtTime(d).replace(" am"," AM").replace(" pm"," PM");
+  const [t, ampm] = time.split(" ");
+  const res = RESULTS[m.n] || null;
+  const st = statusOf(m, now);
+  const stClass = st==="FT" ? "ft" : st==="LIVE" ? "live" : "";
+  const hWin = res && res[0]>res[1], aWin = res && res[1]>res[0];
+  const editing = openEditor===m.n;
+  return `
+  <article class="match" data-n="${m.n}">
+    <div class="ko">
+      <div class="t">${t}</div>
+      <div class="ampm">${ampm}</div>
+      <div class="ist">IST</div>
+    </div>
+    <div class="teams">
+      ${teamRow(m.home, res?res[0]:null, hWin)}
+      ${teamRow(m.away, res?res[1]:null, aWin)}
+      <div class="meta">Match ${m.n} · ${m.group==="Knockout"?m.stage:m.group}</div>
+    </div>
+    <div class="right">
+      <span class="status ${stClass}">${st}</span>
+      ${st!=="UPCOMING"?`<button class="edit-btn" data-edit="${m.n}" aria-label="Update score for match ${m.n}">✏️ ${res?"edit":"add score"}</button>`:""}
+    </div>
+    ${editing?`
+    <div class="editor">
+      <span class="lbl">${m.home}</span>
+      <input type="number" min="0" max="20" inputmode="numeric" id="h-${m.n}" value="${res?res[0]:""}" aria-label="${m.home} goals">
+      <span class="lbl">—</span>
+      <input type="number" min="0" max="20" inputmode="numeric" id="a-${m.n}" value="${res?res[1]:""}" aria-label="${m.away} goals">
+      <span class="lbl">${m.away}</span>
+      <button class="save" data-save="${m.n}">Save result</button>
+      <button class="cancel" data-cancel="1">Cancel</button>
+    </div>`:""}
+  </article>`;
+}
+
+function render(){
+  const now = Date.now();
+  const todayKey = istKey(new Date());
+  const q = query.trim().toLowerCase();
+  let list = MATCHES.filter(m=>{
+    if(stageFilter==="today" && istKey(new Date(m.et))!==todayKey) return false;
+    if(stageFilter!=="all" && stageFilter!=="today" && m.stage!==stageFilter) return false;
+    if(q && !(m.home.toLowerCase().includes(q)||m.away.toLowerCase().includes(q)||m.group.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const days = {};
+  list.forEach(m=>{ const k=istKey(new Date(m.et)); (days[k]=days[k]||[]).push(m); });
+  const keys = Object.keys(days).sort();
+  const out = keys.map(k=>{
+    const isToday = k===todayKey;
+    return `<section class="day${isToday?" is-today":""}">
+      <div class="day-head">
+        <h2>${fmtDay(new Date(days[k][0].et))}</h2>
+        ${isToday?`<span class="today-tag">TODAY</span>`:""}
+        <span class="rule"></span>
+      </div>
+      ${days[k].map(m=>cardHTML(m, now, todayKey)).join("")}
+    </section>`;
+  }).join("");
+  document.getElementById("list").innerHTML = out || `<p class="empty">No matches found. Try clearing the search or filter.</p>`;
+  renderNextUp(now);
+  document.getElementById("exportBtn").classList.toggle("show", dirty);
+}
+
+function renderNextUp(now){
+  const next = MATCHES.find(m=>new Date(m.et).getTime()>now);
+  const box = document.getElementById("nextUp");
+  if(!next){ box.hidden=true; return; }
+  box.hidden=false;
+  const ko = new Date(next.et);
+  document.getElementById("nuMatch").textContent =
+    `${FLAGS[next.home]||"⚽"} ${next.home} vs ${next.away} ${FLAGS[next.away]||""} · ${fmtTime(ko)} IST`;
+  const diff = ko.getTime()-now;
+  const h=Math.floor(diff/36e5), mn=Math.floor(diff%36e5/6e4), s=Math.floor(diff%6e4/1e3);
+  document.getElementById("nuCount").textContent = `in ${h}h ${String(mn).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", e=>{
+  const ed = e.target.closest("[data-edit]");
+  if(ed){ openEditor = +ed.dataset.edit; render(); 
+    const inp=document.getElementById("h-"+openEditor); if(inp) inp.focus(); return; }
+  if(e.target.closest("[data-cancel]")){ openEditor=null; render(); return; }
+  const sv = e.target.closest("[data-save]");
+  if(sv){
+    const n=+sv.dataset.save;
+    const h=document.getElementById("h-"+n).value, a=document.getElementById("a-"+n).value;
+    if(h===""||a===""){ alert("Enter both scores first."); return; }
+    RESULTS[n]=[+h,+a]; openEditor=null; dirty=true; persist(); render(); return;
+  }
+  const chip = e.target.closest(".chip");
+  if(chip){
+    document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", c===chip ? "true":"false"));
+    stageFilter = chip.dataset.stage; render(); return;
+  }
+});
+document.getElementById("search").addEventListener("input", e=>{ query=e.target.value; render(); });
+document.getElementById("exportBtn").addEventListener("click", ()=>{
+  const lines = Object.keys(RESULTS).sort((a,b)=>a-b)
+    .map(n=>{const m=MATCHES[n-1];return `  ${n}: [${RESULTS[n][0]}, ${RESULTS[n][1]}],   // ${m.home} ${RESULTS[n][0]}-${RESULTS[n][1]} ${m.away}`;});
+  const code = "let RESULTS = {\n"+lines.join("\n")+"\n};";
+  navigator.clipboard.writeText(code).then(()=>{
+    const b=document.getElementById("exportBtn"); b.textContent="✅ Copied! Paste into the file & redeploy";
+    setTimeout(()=>{b.textContent="📋 Copy updated RESULTS code";},2500);
+  });
+});
+
+/* ---------------- live clock ---------------- */
+function tickClock(){
+  const now=new Date();
+  document.getElementById("istClock").textContent =
+    new Intl.DateTimeFormat("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:IST}).format(now);
+  document.getElementById("istDate").textContent =
+    new Intl.DateTimeFormat("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:IST}).format(now);
+  renderNextUp(Date.now());
+}
+setInterval(tickClock,1000);
+
+loadSaved().then(()=>{ render(); tickClock(); });
+setInterval(render, 60*1000); // refresh statuses each minute
+</script>
+</body>
+</html>
